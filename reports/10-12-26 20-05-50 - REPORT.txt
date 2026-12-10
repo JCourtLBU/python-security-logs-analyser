@@ -1,0 +1,30 @@
+--- SECURITY LOG ANALYSIS REPORT ---
+--- 10-12-26 20-05-50 ---
+
+File Path: logs/account_compromise.log
+
+SUMMARY
+-------
+Successful Logins: 4
+Failed Logins: 6
+Total Events: 10
+Malformed Log Entries: 0
+Login Failure Rate: 60.0%
+Security Alerts: 1
+
+ALERT SEVERITY
+--------------
+Critical: 1
+High: 0
+Medium: 0
+Low: 0
+
+SECURITY ALERTS
+---------------
+
+[CRITICAL] POTENTIAL ACCOUNT COMPROMISE DETECTED
+Source IP: 192.168.1.42
+Compromised Account: charlie
+Prior Failed Attempts: 6
+Successful Login Time: 09:15:20
+

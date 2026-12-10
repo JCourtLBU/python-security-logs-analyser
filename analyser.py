@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 # ENTER LOG FILE PATH BELOW:
-logfile_entry = ("logs/mixed_activity.log")
+logfile_entry = ("logs/account_compromise.log")
 
 
 log_info = {
@@ -15,11 +15,13 @@ failed_users_by_ip = {}
 malformed_logs = 0
 malformed_entries = []
 
+successful_logins = []
+
 alerts = []
 
 def parse_logs(log_file_path):
 
-    global log_info, failed_by_ip, failed_users_by_ip, malformed_logs, malformed_entries
+    global log_info, failed_by_ip, failed_users_by_ip, malformed_logs, malformed_entries, successful_logins
 
     with open(log_file_path) as logfile:
         for line_number, line in enumerate(logfile, start=1):
@@ -35,6 +37,12 @@ def parse_logs(log_file_path):
 
             if event == "LOGIN_SUCCESS":
                 log_info["login success"] += 1
+                login_time = datetime.strptime(time, "%H:%M:%S")
+                successful_logins.append({
+                    "ip": ip,
+                    "username": username,
+                    "time": login_time
+                })
 
             elif event == "LOGIN_FAILED":
                 log_info["login failed"] += 1
@@ -132,6 +140,33 @@ def detect_password_spraying():
                 break
 
 
+
+def detect_account_compromise():
+    for success in successful_logins:
+        ip = success["ip"]
+        success_time = success["time"]
+
+        if ip not in failed_by_ip:
+            continue
+
+        window_start = success_time - timedelta(seconds=300)
+
+        prior_fails = [
+            fail_time for fail_time in failed_by_ip[ip]
+            if window_start <= fail_time <= success_time
+        ]
+
+    if len(prior_fails) >= 5:
+        alerts.append({
+            "type": "Potential Account Compromise",
+            "severity": "CRITICAL",
+            "source_ip": ip,
+            "username": success["username"],
+            "prior_failures": len(prior_fails),
+            "success_time": success_time
+        })
+
+
 def generate_report():
     report = ""
 
@@ -215,6 +250,11 @@ def generate_report():
             report += f"Accounts Targeted: {alert['accounts_targeted']}\n"
             report += f"Accounts: {', '.join(alert['accounts'])}\n"
 
+        elif alert["type"] == "Potential Account Compromise":
+            report += f"Compromised Account: {alert['username']}\n"
+            report += f"Prior Failed Attempts: {alert['prior_failures']}\n"
+            report += f"Successful Login Time: {alert['success_time'].strftime('%H:%M:%S')}\n"
+
         report += "\n"
 
     return report
@@ -224,6 +264,7 @@ def main():
 
     detect_brute_force()
     detect_password_spraying()
+    detect_account_compromise()
 
     report = generate_report()
 
