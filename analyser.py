@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 # ENTER LOG FILE PATH BELOW:
-logfile_entry = ("logs/account_compromise.log")
+logfile_entry = ("logs/all_alerts_demo.log")
 
 
 log_info = {
@@ -166,6 +166,17 @@ def detect_account_compromise():
             "success_time": success_time
         })
 
+def detect_off_hours_logins():
+    for success in successful_logins:
+        if 0 <= success["time"].hour < 5:
+            alerts.append({
+                "type": "Off-Hours Login",
+                "severity": "MEDIUM",
+                "source_ip": success["ip"],
+                "username": success["username"],
+                "login_time": success["time"]
+            })
+
 
 def generate_report():
     report = ""
@@ -255,6 +266,10 @@ def generate_report():
             report += f"Prior Failed Attempts: {alert['prior_failures']}\n"
             report += f"Successful Login Time: {alert['success_time'].strftime('%H:%M:%S')}\n"
 
+        elif alert["type"] == "Off-Hours Login":
+            report += f"Account: {alert['username']}\n"
+            report += f"Login Time: {alert['login_time'].strftime('%H:%M:%S')}\n"
+
         report += "\n"
 
     return report
@@ -265,6 +280,7 @@ def main():
     detect_brute_force()
     detect_password_spraying()
     detect_account_compromise()
+    detect_off_hours_logins()
 
     report = generate_report()
 

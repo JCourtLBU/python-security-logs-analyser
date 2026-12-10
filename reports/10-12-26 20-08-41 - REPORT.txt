@@ -1,0 +1,58 @@
+--- SECURITY LOG ANALYSIS REPORT ---
+--- 10-12-26 20-08-41 ---
+
+File Path: logs/all_alerts_demo.log
+
+SUMMARY
+-------
+Successful Logins: 5
+Failed Logins: 17
+Total Events: 22
+Malformed Log Entries: 1
+Login Failure Rate: 77.3%
+Security Alerts: 5
+
+MALFORMED ENTRIES
+-----------------
+Line 22: 2026-12-10 10:15:00 MALFORMED_LOG_ENTRY_MISSING_FIELDS
+
+ALERT SEVERITY
+--------------
+Critical: 1
+High: 3
+Medium: 1
+Low: 0
+
+SECURITY ALERTS
+---------------
+
+[CRITICAL] POTENTIAL ACCOUNT COMPROMISE DETECTED
+Source IP: 192.168.1.42
+Compromised Account: charlie
+Prior Failed Attempts: 5
+Successful Login Time: 10:20:05
+
+[HIGH] BRUTE FORCE DETECTED
+Source IP: 192.168.1.150
+Failed Attempts: 6
+Time Window: 25 seconds
+First Attempt: 10:01:02
+Last Attempt: 10:01:27
+
+[HIGH] BRUTE FORCE DETECTED
+Source IP: 192.168.1.210
+Failed Attempts: 6
+Time Window: 30 seconds
+First Attempt: 10:04:01
+Last Attempt: 10:04:31
+
+[HIGH] PASSWORD SPRAYING DETECTED
+Source IP: 192.168.1.210
+Accounts Targeted: 6
+Accounts: admin, alice, bob, charlie, david, emily
+
+[MEDIUM] OFF-HOURS LOGIN DETECTED
+Source IP: 192.168.1.55
+Account: dave
+Login Time: 02:14:33
+
