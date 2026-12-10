@@ -11,11 +11,13 @@ Built as a cybersecurity portfolio project to develop practical experience with 
 - Counts successful and failed logins
 - Detects brute-force attacks
 - Detects password-spraying attacks
-- Uses 60-second sliding time windows
-- Assigns `HIGH` and `CRITICAL` severity levels
+- Detects potential account compromises
+- Detects off-hours logins
+- Uses sliding time windows for event correlation
+- Assigns `MEDIUM`, `HIGH` and `CRITICAL` severity levels
 - Handles malformed log entries
 - Calculates login failure rates
-- Generates timestamped security reports
+- Prints reports to the terminal and saves timestamped `.txt` reports
 - Supports different input log files
 
 ## Detection Methods
@@ -33,6 +35,18 @@ Detects 5 or more unique usernames targeted by the same IP within 60 seconds.
 
 - 5–9 accounts → `HIGH`
 - 10+ accounts → `CRITICAL`
+
+### Potential Account Compromise
+
+Detects a successful login from an IP that had 5 or more failed login attempts within the previous 5 minutes (300 seconds).
+
+- Triggered → `CRITICAL`
+
+### Off-Hours Login
+
+Detects successful logins occurring between `00:00` and `05:00`.
+
+- Triggered → `MEDIUM`
 
 ## Example
 
@@ -57,11 +71,11 @@ Example alert:
 
 Set the log file you want to analyse in `analyser.py`:
 
-    log_file_path = "logs/mixed_activity.log"
+    logfile_entry = "logs/all_alerts_demo.log"
 
 Run `analyser.py`.
 
-A timestamped security report will be created in the `reports/` directory.
+The report will print to the console and a timestamped copy will be saved in the `reports/` directory.
 
 ## Project Structure
 
@@ -73,7 +87,9 @@ A timestamped security report will be created in the `reports/` directory.
     │   ├── small_brute_force.log
     │   ├── password_spraying.log
     │   ├── large_attack.log
-    │   └── mixed_activity.log
+    │   ├── mixed_activity.log
+    │   ├── account_compromise.log
+    │   └── all_alerts_demo.log
     ├── reports/
     └── README.md
 
